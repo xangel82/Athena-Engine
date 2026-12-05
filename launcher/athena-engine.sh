@@ -7,13 +7,15 @@
 # Optional:
 #   ATHENA_DRAFT          speculative decoding head: the DSpark sidecar for
 #                         DeepSeek V4 Flash, the MTP head for Qwen3.8 Flash Next
+#                         and Qwen4-35B-A3B
 #   ATHENA_MMPROJ         vision encoder: Qwen3.8 Flash Next's, or the one of
 #                         DeepSeek V4 Flash Vision-Exp; without it the model
 #                         answers text only
 #   ATHENA_IMAGE_TOKENS   budget per image        (default 1024)
 #   ATHENA_MODEL_2        a second model the engine can be told to load
 #                         while it runs, by writing "%switch <name>" in a
-#                         conversation: qwen, qwen27b for Qwen3.8-27B,
+#                         conversation: qwen, qwen27b for Qwen3.8-27B, qwen4
+#                         for Qwen4-35B-A3B,
 #                         deepseek, visio for DeepSeek with its vision
 #                         encoder, or deepseek4.1 for DeepSeek V4.1 Flash,
 #                         which is larger than the machine and streams its
@@ -27,8 +29,8 @@
 #                         model: serve it by its family name
 #   ATHENA_MODEL_NAME     serve this exact name instead of either
 #   ATHENA_MODEL_FAMILY   deepseek-v4-flash, deepseek-v4-flash-vision,
-#                         deepseek-v4.1-flash, qwen3.8-flash-next or
-#                         qwen3.8-27b
+#                         deepseek-v4.1-flash, qwen3.8-flash-next,
+#                         qwen3.8-27b or qwen4-35b-a3b
 #                         (default: read from the model file)
 #   ATHENA_BIND           listen address          (default 0.0.0.0)
 #   ATHENA_API_KEY        a key every client must send, as
@@ -115,7 +117,7 @@ model="${ATHENA_MODEL:-}"
 # on, after the tokenizer, so the first 16 MiB are read with the binary
 # lengths blanked out.
 model_family() {
-  local path="$1" arch variant
+  local path="$1" arch variant origin
   arch="$(head -c 65536 "$path" | LC_ALL=C grep -a -o -E 'deepseek41|deepseek4|qwen4exp|qwen35' | head -n 1 || true)"
   case "$arch" in
     deepseek41) echo deepseek-v4.1-flash ;;
@@ -128,7 +130,14 @@ model_family() {
         *) echo deepseek-v4-flash ;;
       esac
       ;;
-    qwen4exp) echo qwen3.8-flash-next ;;
+    qwen4exp)
+      # Qwen4-35B-A3B has Qwen3.8 Flash Next's architecture: the original a
+      # file was made from (general.source.url or general.base_model.0.repo_url,
+      # after the tokenizer) tells them apart, as it does for the engine.
+      origin="$(head -c 16777216 "$path" |
+                LC_ALL=C grep -a -o -F 'huggingface.co/Qwen/Qwen4-35B-A3B' | head -n 1 || true)"
+      if [ -n "$origin" ]; then echo qwen4-35b-a3b; else echo qwen3.8-flash-next; fi
+      ;;
     qwen35) echo qwen3.8-27b ;;
   esac
 }
@@ -167,12 +176,12 @@ case "$family" in
     kv_capacity="$v41_context"
     streams=1
     ;;
-  qwen3.8-flash-next|qwen3.8-27b)
+  qwen3.8-flash-next|qwen3.8-27b|qwen4-35b-a3b)
     draft_flag=--mtp
     residency="${ATHENA_RESIDENCY:-mapped}"
     kv_capacity="${ATHENA_KV_CAPACITY:-}"
     ;;
-  *) fail "unsupported model family: $family (deepseek-v4-flash, deepseek-v4-flash-vision, deepseek-v4.1-flash, qwen3.8-flash-next or qwen3.8-27b)" ;;
+  *) fail "unsupported model family: $family (deepseek-v4-flash, deepseek-v4-flash-vision, deepseek-v4.1-flash, qwen3.8-flash-next, qwen3.8-27b or qwen4-35b-a3b)" ;;
 esac
 
 args=(--model "$model"
@@ -232,6 +241,7 @@ register_model() {  # model, draft, mmproj
     deepseek-v4.1-flash) name=deepseek4.1 ;;
     qwen3.8-flash-next) name=qwen ;;
     qwen3.8-27b) name=qwen27b ;;
+    qwen4-35b-a3b) name=qwen4 ;;
     *) fail "cannot tell the model family of $path" ;;
   esac
   [ "$fam" != deepseek-v4-flash ] || [ -z "$mmproj" ] ||
@@ -250,7 +260,7 @@ register_model() {  # model, draft, mmproj
   entry="$name=$path,family=$fam"
   if [ "$fam" = deepseek-v4.1-flash ]; then
     entry="$entry,residency=mapped,kv=$v41_context,context=$v41_context"
-  elif [ "$fam" != qwen3.8-flash-next ] && [ "$fam" != qwen3.8-27b ]; then
+  elif [ "$fam" != qwen3.8-flash-next ] && [ "$fam" != qwen3.8-27b ] && [ "$fam" != qwen4-35b-a3b ]; then
     entry="$entry,residency=device,kv=${ATHENA_KV_CAPACITY:-8192},context=$server_context"
     [ -n "$draft" ] && entry="$entry,draft=$draft"
   else
