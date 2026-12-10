@@ -50,7 +50,7 @@ Linux (arm64) from its [latest release](https://github.com/xangel82/Athena-Logos
 
 ## What it does
 
-- **Long context that stays fast.** Prefill holds 860–2,440 tokens/s from 8k
+- **Long context that stays fast.** Prefill holds 860–4,288 tokens/s from 8k
   all the way to the full 256k context, and generation does not slow down as
   the conversation grows.
 - **A conversation is not read twice.** Every model keeps its context on
@@ -154,6 +154,9 @@ they were taken on, are in [docs/benchmarks/data](docs/benchmarks/data).
 The columns and charts below are 1.1.0, measured on 2026-11-12: DeepSeek V4
 Flash and Vision-Exp with their authors' FP8 dense projections, Qwen3.8 Flash
 Next as Athena Logos, each started alone by the launcher of the release.
+Qwen4-35B-A3B, new in this release, was measured the same way on
+2026-12-10, with the engine at source 08978cb26 and its MTP head, twice at
+each length: the tables and charts show the second run, and the data both.
 Against 1.0.5, on the same machine and the same way:
 
 | | 1.1.0 | 1.0.5 |
@@ -174,18 +177,22 @@ Against 1.0.5, on the same machine and the same way:
 The prefill phase as the server times it, on a fresh prompt nobody has asked
 before. Athena Logos reads a 256k-token prompt at 2,137 tokens/s, 12 per cent
 below its 8k rate: thirty-two times the context for an eighth of the speed.
+Qwen4-35B-A3B reads it at 3,462 tokens/s, 19 per cent below its 8k rate of
+4,288: the attention a token pays grows with the text before it, and in a
+model this small it weighs more against the rest of the work.
 
-| Prompt | DeepSeek V4 Flash | DeepSeek V4 Flash Vision-Exp | Qwen3.8 Flash Next (Athena Logos) |
-|---|---|---|---|
-| 8k | 1,303 tokens/s | 1,308 tokens/s | 2,440 tokens/s |
-| 32k | 1,343 tokens/s | 1,346 tokens/s | 2,439 tokens/s |
-| 64k | 1,324 tokens/s | 1,325 tokens/s | 2,375 tokens/s |
-| 128k | 1,230 tokens/s | 1,222 tokens/s | 2,311 tokens/s |
-| 196k | 935 tokens/s | 946 tokens/s | 2,142 tokens/s |
-| 256k | 858 tokens/s | 871 tokens/s | 2,137 tokens/s |
+| Prompt | DeepSeek V4 Flash | DeepSeek V4 Flash Vision-Exp | Qwen3.8 Flash Next (Athena Logos) | Qwen4-35B-A3B |
+|---|---|---|---|---|
+| 8k | 1,303 tokens/s | 1,308 tokens/s | 2,440 tokens/s | 4,288 tokens/s |
+| 32k | 1,343 tokens/s | 1,346 tokens/s | 2,439 tokens/s | 4,198 tokens/s |
+| 64k | 1,324 tokens/s | 1,325 tokens/s | 2,375 tokens/s | 4,008 tokens/s |
+| 128k | 1,230 tokens/s | 1,222 tokens/s | 2,311 tokens/s | 3,831 tokens/s |
+| 196k | 935 tokens/s | 946 tokens/s | 2,142 tokens/s | 3,667 tokens/s |
+| 256k | 858 tokens/s | 871 tokens/s | 2,137 tokens/s | 3,462 tokens/s |
 
 A quarter of a million tokens — a 700-page book — is read in about five
-minutes, and by Athena Logos in under two.
+minutes, by Athena Logos in under two, and by Qwen4-35B-A3B in seventy
+seconds.
 
 ### Generating an answer
 
@@ -198,17 +205,19 @@ so the reading of the prompt is not counted. What matters here is the shape:
 it stays close to flat. A conversation thirty times longer is answered at
 nearly the same pace.
 
-| Context | DeepSeek V4 Flash | DeepSeek V4 Flash Vision-Exp | Qwen3.8 Flash Next (Athena Logos) |
-|---|---|---|---|
-| 8k | 27.3 tokens/s | 21.2 tokens/s | 46.0 tokens/s |
-| 32k | 24.9 tokens/s | 19.9 tokens/s | 43.2 tokens/s |
-| 64k | 25.2 tokens/s | 18.9 tokens/s | 41.1 tokens/s |
-| 128k | 23.0 tokens/s | 19.4 tokens/s | 41.2 tokens/s |
-| 196k | 22.2 tokens/s | 20.5 tokens/s | 37.6 tokens/s |
-| 256k | 24.6 tokens/s | 17.6 tokens/s | 38.6 tokens/s |
+| Context | DeepSeek V4 Flash | DeepSeek V4 Flash Vision-Exp | Qwen3.8 Flash Next (Athena Logos) | Qwen4-35B-A3B |
+|---|---|---|---|---|
+| 8k | 27.3 tokens/s | 21.2 tokens/s | 46.0 tokens/s | 61.2 tokens/s |
+| 32k | 24.9 tokens/s | 19.9 tokens/s | 43.2 tokens/s | 58.5 tokens/s |
+| 64k | 25.2 tokens/s | 18.9 tokens/s | 41.1 tokens/s | 58.2 tokens/s |
+| 128k | 23.0 tokens/s | 19.4 tokens/s | 41.2 tokens/s | 60.7 tokens/s |
+| 196k | 22.2 tokens/s | 20.5 tokens/s | 37.6 tokens/s | 59.8 tokens/s |
+| 256k | 24.6 tokens/s | 17.6 tokens/s | 38.6 tokens/s | 59.4 tokens/s |
 
-Qwen is the fastest because it is the smallest model, and its line moves by a
-few tokens a second with how many of its MTP drafts each text accepts; DeepSeek V4 Flash
+The two Qwen models are the fastest because they are the smallest, and
+Qwen4-35B-A3B most of all: its file is a third of Athena Logos', and it
+writes about sixty tokens a second at every length. Their lines move by a
+few tokens a second with how many of their MTP drafts each text accepts; DeepSeek V4 Flash
 answers at twenty-two to twenty-seven tokens a second whether the
 conversation holds eight thousand tokens or a quarter of a million.
 Vision-Exp writes at about twenty, and its line moves more: speculative

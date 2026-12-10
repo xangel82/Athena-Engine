@@ -12,6 +12,17 @@
   "launcher": "athena-engine.sh (Athena-Engine 7086b11)",
   "date": "2026-09-22T06:57:06+0000",
   "measurements": {
+    "Qwen4-35B-A3B at every length (prefill_phase.csv, decode.csv, the README's Qwen4-35B-A3B columns and charts)": {
+      "date": "2026-12-10T19:34:50+0000",
+      "binary": "the production build installed on the measuring machine, VERSION 1.1.0-c99, source 08978cb26, server sha256 374fa1c9406d75da22adf80daf1acf1756cbb7fc6c2ee81896fadd1917c9fa34, with its launcher",
+      "binary_md5": "aec3cdb0478a2cde8a2a74bb21397489",
+      "gpu": "NVIDIA GB10, 580.159.03",
+      "kernel": "6.17.0-1026-nvidia",
+      "model": "Qwen4-35B-A3B-NVFP4-Athena.gguf (sha256 3943dfb3ea276836ea3444309589a3f2a7a2b717a730eed2c41d5a95201adf56), our quantization of the Qwen Team's weights: routed experts and n-gram table in NVFP4 weighted by an importance matrix, dense projections in MXFP8; MTP head Qwen4-35B-A3B-MTP-Q8_0, vision encoder mmproj-Qwen4-35B-A3B-F16 loaded",
+      "launcher": "athena-engine.sh as installed with that build, one model per start (family qwen4-35b-a3b), 262,144-token context, KV checkpoints on disk, listening on 127.0.0.1, nothing else running",
+      "method": "as the 1.1.0 entry: two throw-away 8k prompts, then a fresh prompt per length (a new session line in front, so nothing cached) asking for a three-sentence summary in 256 tokens at temperature 0, streamed; prefill from the engine's PHASE prefill line (DS4_PHASE_TRACE=1), generation as tokens after the first over the time from the first streamed token to the last. Two runs at each length, one after the other; the CSVs, tables and charts carry the second.",
+      "results": "prefill, first run / second: 4,286.3 / 4,287.8 tokens/s at 7,768 / 7,770 tokens; 3,386.4 / 4,197.8 at 31,297 / 31,298 (the first prompt past 8k; the two 8k warm-ups read 2,686.2 and 4,195.5); 3,904.5 / 4,008.4 at 62,731 / 62,729; 3,876.9 / 3,830.9 at 124,081 / 124,074; 3,680.8 / 3,667.4 at 190,405 / 190,410; 3,474.1 / 3,462.2 at 241,218 / 241,223. Generation after them 60.18 / 61.25, 58.10 / 58.51, 59.39 / 58.22, 54.10 / 60.69, 56.66 / 59.83, 58.15 / 59.41 tokens/s. No generation failure in the engine's log."
+    },
     "1.1.0 at every length, the three models of the README (prefill_phase.csv, decode.csv, the README's tables and charts)": {
       "date": "2026-11-12T20:30:45+0000",
       "release": "1.1.0",

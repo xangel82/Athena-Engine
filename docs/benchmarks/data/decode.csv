@@ -17,3 +17,9 @@ Qwen3.8-Flash-Next-Athena-Logos,decode,default,64k,62721,256,41.1
 Qwen3.8-Flash-Next-Athena-Logos,decode,default,128k,124067,256,41.18
 Qwen3.8-Flash-Next-Athena-Logos,decode,default,196k,190397,256,37.57
 Qwen3.8-Flash-Next-Athena-Logos,decode,default,256k,241212,256,38.58
+Qwen4-35B-A3B-NVFP4-Athena,decode,default,8k,7770,256,61.25
+Qwen4-35B-A3B-NVFP4-Athena,decode,default,32k,31298,256,58.51
+Qwen4-35B-A3B-NVFP4-Athena,decode,default,64k,62729,256,58.22
+Qwen4-35B-A3B-NVFP4-Athena,decode,default,128k,124074,256,60.69
+Qwen4-35B-A3B-NVFP4-Athena,decode,default,196k,190410,256,59.83
+Qwen4-35B-A3B-NVFP4-Athena,decode,default,256k,241223,256,59.41
