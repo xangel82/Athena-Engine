@@ -26,8 +26,9 @@ Athena's Engine exists to change that. It runs frontier-class models on a
 single NVIDIA GB10 — a DGX Spark or an ASUS Ascent GX10, a computer that fits
 on a desk — fast enough for real work: reading long documents, holding long
 conversations, driving coding agents. Today it runs **DeepSeek V4 Flash**,
-its **Vision-Exp** checkpoint that reads images, **Qwen3.8 Flash Next**, and
-**DeepSeek V4.1 Flash**, a model larger than the machine, read from its SSD.
+its **Vision-Exp** checkpoint that reads images, **Qwen3.8 Flash Next**,
+**Qwen4-35B-A3B**, and **DeepSeek V4.1 Flash**, a model larger than the
+machine, read from its SSD.
 Beside whichever of them answers, the same engine speaks and listens,
 searches text, pictures, video and sound, and makes video clips with their
 sound — on the same machine, at the same time.
@@ -62,9 +63,9 @@ Linux (arm64) from its [latest release](https://github.com/xangel82/Athena-Logos
   restart.
 - **Speculative decoding without a quality trade.** DSpark drafts ahead and
   verifies exactly: the output is the same as ordinary decoding, only faster.
-- **It reads pictures and documents.** Qwen3.8 Flash Next and DeepSeek V4
-  Flash Vision-Exp take images, and PDF, DOCX, Markdown, HTML and plain text
-  files, the way the OpenAI API sends them — alongside the text of the
+- **It reads pictures and documents.** Qwen3.8 Flash Next, Qwen4-35B-A3B and
+  DeepSeek V4 Flash Vision-Exp take images, and PDF, DOCX, Markdown, HTML
+  and plain text files, the way the OpenAI API sends them — alongside the text of the
   conversation.
 - **Drop-in API.** OpenAI- and Anthropic-compatible endpoints with streaming
   and tool calls, so the tools you already use work unchanged.
@@ -100,6 +101,7 @@ Linux (arm64) from its [latest release](https://github.com/xangel82/Athena-Logos
 | DeepSeek V4 Flash | IQ2_XXS mix, Q8 projections and shared experts, DeepSeek's FP8 dense projections beside them | 262,144 tokens | DSpark sidecar | — |
 | DeepSeek V4 Flash Vision-Exp | IQ2_XXS mix, Q8 projections and shared experts, DeepSeek's FP8 dense projections beside them | 262,144 tokens | DSpark drafter | images with `DeepSeek-V4-Flash-Vision-Encoder.gguf`; PDF, DOCX, Markdown, HTML, text |
 | Qwen3.8 Flash Next | Athena Logos: NVFP4 experts and n-gram table, MXFP8 projections | 262,144 tokens | MTP head | images with `mmproj-F16.gguf`; PDF, DOCX, Markdown, HTML, text |
+| Qwen4-35B-A3B | NVFP4 experts and n-gram table, MXFP8 projections | 262,144 tokens | MTP head | images with `mmproj-Qwen4-35B-A3B-F16.gguf`; PDF, DOCX, Markdown, HTML, text |
 | DeepSeek V4.1 Flash (1017) | IQ2_XXS gate/up and Q2_K down experts with imatrix, Q8 attention, shared experts and head, FP8 Engram tables | 16,384 tokens | — | — |
 
 Athena Logos is our own quantization of the Qwen Team's weights, made for the
@@ -110,6 +112,14 @@ per-layer n-gram table in NVFP4, weighted by an importance matrix the engine
 collected while serving about 800,000 tokens of calibration prompts, tool
 calls included, and the dense projections in MXFP8. It runs on Athena's
 Engine 1.0.5 or later only.
+
+Qwen4-35B-A3B is quantized the same way from the Qwen Team's newer model and
+published at
+[xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF](https://huggingface.co/xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF),
+with its MTP head and vision encoder. Of its 35 billion parameters, 3 billion
+work for each token, and its file is 34 GB: it is the fastest of the models
+here, and the lightest beside voice, search and video. It runs on Athena's
+Engine 1.2.0 or later only.
 
 Vision-Exp is DeepSeek's experimental checkpoint that reads images. On text
 it scores a little below DeepSeek V4 Flash (see
@@ -307,8 +317,8 @@ V4 Flash took 55 seconds.
    files run without a container once copied out of it:
 
    ```bash
-   docker pull ghcr.io/xangel82/athena-engine:1.1.0
-   docker create --name athena-copy ghcr.io/xangel82/athena-engine:1.1.0
+   docker pull ghcr.io/xangel82/athena-engine:1.2.0
+   docker create --name athena-copy ghcr.io/xangel82/athena-engine:1.2.0
    docker cp athena-copy:/opt/athena-engine ./athena-engine
    docker rm athena-copy
    ```
@@ -327,15 +337,16 @@ V4 Flash took 55 seconds.
    ./athena-engine/install.sh --model all     # Qwen, DeepSeek and DeepSeek Vision-Exp
    ./athena-engine/install.sh --model deepseek,visio   # any list; the first is the one that starts
    ./athena-engine/install.sh --model qwen,deepseek4.1 # DeepSeek V4.1 Flash comes only when named
+   ./athena-engine/install.sh --model qwen435b         # Qwen4-35B-A3B, the fastest and the smallest
    ./athena-engine/install.sh --model qwen --voice --rag --video   # and speech, search and video
    ```
 
    It downloads about 108 GB for Qwen3.8 Flash Next, 93 GB for DeepSeek V4
    Flash, 100 GB for DeepSeek V4 Flash Vision-Exp, 201 GB for Qwen and
    DeepSeek or 301 GB for all three. DeepSeek V4.1 Flash is 366 GB more, and
-   only when you name it: `all` means the other three, and the menu offers it
-   as a choice of its own. The installer checks each file against the checksum
-   the repository publishes, and **resumes**: stop it at any point, run the
+   Qwen4-35B-A3B 37 GB, each only when you name it: `all` means the first
+   three, and the menu offers the other two as choices of their own. The
+   installer checks each file against the checksum the repository publishes, and **resumes**: stop it at any point, run the
    same command again, and it carries on from where it stopped rather than
    starting over.
 
@@ -409,6 +420,15 @@ V4 Flash took 55 seconds.
    ./athena-engine/athena-engine.sh
    ```
 
+   For Qwen4-35B-A3B:
+
+   ```bash
+   export ATHENA_MODEL=/models/qwen4/Qwen4-35B-A3B-NVFP4-Athena.gguf
+   export ATHENA_DRAFT=/models/qwen4/mtp-Qwen4-35B-A3B-Q8_0.gguf
+   export ATHENA_MMPROJ=/models/qwen4/mmproj-Qwen4-35B-A3B-F16.gguf
+   ./athena-engine/athena-engine.sh
+   ```
+
    For DeepSeek V4.1 Flash, which has neither a draft head nor an image
    encoder:
 
@@ -435,14 +455,16 @@ more. They are all described at the top of `athena-engine.sh`.
 
 ### Images and documents
 
-Qwen3.8 Flash Next and DeepSeek V4 Flash Vision-Exp look at pictures and
-read documents. Both travel the way the OpenAI API sends them — an
+Qwen3.8 Flash Next, Qwen4-35B-A3B and DeepSeek V4 Flash Vision-Exp look at
+pictures and read documents. Both travel the way the OpenAI API sends them
+— an
 `image_url` part with a `data:` URI, a `file` part with the document's
 bytes — alongside the text of the conversation. Each model needs its own
 image encoder:
 
 ```bash
 export ATHENA_MMPROJ=/models/MMPROJ/mmproj-F16.gguf                     # Qwen3.8 Flash Next
+export ATHENA_MMPROJ=/models/qwen4/mmproj-Qwen4-35B-A3B-F16.gguf        # Qwen4-35B-A3B
 export ATHENA_MMPROJ=/models/DeepSeek-V4-Flash-Vision-Encoder.gguf      # Vision-Exp
 ```
 
@@ -502,8 +524,9 @@ then video — and `GET /internal/memory` shows the map.
 
 ### Several models, one engine
 
-You choose what the engine runs: Qwen3.8 Flash Next, DeepSeek V4 Flash,
-DeepSeek V4 Flash Vision-Exp, DeepSeek V4.1 Flash, or several of them. With
+You choose what the engine runs: Qwen3.8 Flash Next, Qwen4-35B-A3B, DeepSeek
+V4 Flash, DeepSeek V4 Flash Vision-Exp, DeepSeek V4.1 Flash, or several of
+them, up to five. With
 one model it behaves as any server does. With more, a conversation can ask
 for another one and watch it arrive:
 
@@ -523,8 +546,8 @@ Ready in 45.1 s.
 
 Those lines arrive as each one becomes true, in the reasoning channel of a
 streaming reply, so the minute a switch takes is a minute you can watch
-rather than a minute of silence. `%switch qwen`, `%switch deepseek` and
-`%switch deepseek4.1` call the others in; each name is the checkpoint it loads, and asking for the model
+rather than a minute of silence. `%switch qwen`, `%switch qwen435b`,
+`%switch deepseek` and `%switch deepseek4.1` call the others in; each name is the checkpoint it loads, and asking for the model
 already running says so rather than loading it again. A machine that holds
 one model of its size cannot hold two, so the engine releases before it
 loads, and it checks that the room is really there: if it is not, nothing is
@@ -553,6 +576,9 @@ export ATHENA_MMPROJ_3=/models/DeepSeek-V4-Flash-Vision-Encoder.gguf
 export ATHENA_MODEL_4=/models/DeepSeek-V4.1-Flash-1017-IQ2_XXS-Q2_K-imatrix.gguf
 ./athena-engine/athena-engine.sh
 ```
+
+A fifth one, Qwen4-35B-A3B for example, goes in `ATHENA_MODEL_5`, with
+`ATHENA_DRAFT_5` and `ATHENA_MMPROJ_5`.
 
 The API still serves one name, `Athena`, whichever model is behind it, so
 nothing in your clients changes when the model does.

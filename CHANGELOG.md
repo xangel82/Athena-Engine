@@ -1,5 +1,87 @@
 # Changelog
 
+## 1.2.0 - 2026-12-13
+
+Qwen4-35B-A3B joins the engine: the Qwen Team's newest model, quantized the
+way Athena Logos is, and the fastest model the engine runs. The engine also
+makes pictures, its memory guardian is rebuilt, and every model stops on
+every token that ends its answer.
+
+### Qwen4-35B-A3B
+
+- `install.sh --model qwen435b` (or `7` in the menu) fetches our NVFP4
+  quantization from
+  [xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF](https://huggingface.co/xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF),
+  with its MTP head and its vision encoder: 37 GB in all. It runs on this
+  engine, 1.2.0 or later, and on nothing else.
+- On one GB10 it reads a prompt at 4,288 tokens/s at 8k and 3,462 at the
+  full 256k, and writes its answer at about sixty tokens a second at every
+  length.
+- While it reads a prompt, its experts multiply the activations in two FP4
+  terms instead of one: tool-eval-bench scores it 94, 94 and 93, against 95,
+  94 and 93 for Unsloth's UD-IQ4_XS of the same model on the same engine.
+- It reads images and documents as Qwen3.8 Flash Next does, and a
+  conversation calls it in with `%switch qwen435b`.
+- The engine takes five models: `ATHENA_MODEL_5`, with `ATHENA_DRAFT_5` and
+  `ATHENA_MMPROJ_5`.
+
+### Pictures
+
+- `POST /v1/images/generations`, OpenAI's image API: LTX 2.5 makes a still
+  picture as a PNG, from a description, at the size asked for, up to 1920
+  pixels a side, when the memory has room for it. One picture a request; a
+  new seed makes another.
+
+### Video
+
+- Clips are made faster with the same bits: the elementwise passes of the
+  transformer and of the decoder run fused, and each stage reads only the
+  weights it uses.
+- A clip made in the background pauses while a conversation is working, and
+  waits for memory instead of failing.
+
+### The memory guardian
+
+- The guardian now decides the room, the need and the order of everything
+  that gives memory back. The experts it takes from a model return beside
+  the model, layer by layer, without stopping it; the conversations working
+  from disk come first; lanes lent to others close only for a conversation
+  or the voice.
+- Speech and transcription are ready as soon as there is room for them, and
+  the first sentence spoken does not wait for the whole prompt.
+
+### Speed
+
+- A long prompt no longer waits for a lane that has finished.
+- DeepSeek's step runs in CUDA graphs of six layers, each captured while the
+  GPU runs the group before it; the verifier's indexer scores and top 512
+  take one launch each, and DSpark's draft rows run on the verification
+  kernels.
+- Athena Logos drafts with a 2-bit copy of its head and checks the best
+  candidates on the true one.
+- The sampler goes over the vocabulary once, and the projections that share
+  an input quantize it once.
+
+### Fixes
+
+- Every model stops on every token that ends its answer, not only on the
+  file's end of sequence: Qwen on `<|im_end|>`, `<|endoftext|>` and its
+  other control tokens, DeepSeek on its turn markers. An end token no longer
+  appears in the text of an answer.
+- Athena Logos keeps its residual in BF16 where the authors keep it: its
+  answers are no longer byte-identical to 1.1.0's.
+- DeepSeek: two answers in a row become one instead of making the chat
+  refuse; an open thought no longer ends inside a DSpark cycle; a restore
+  from disk asks for memory before giving up.
+- The listener waits for a request that has begun, and closes quietly
+  between two requests.
+- A generation that does not finish says so in the log
+  (`generation.failed`, `generation.cancelled`).
+- `athena-sentinel` waits for the engine before restarting it, and a switch
+  no longer reloads the previous model while the engine is closing.
+- EmbeddingGemma 2 reads pictures on fused BF16 attention, as its authors'
+  code does.
+
 ## 1.1.0 - 2026-11-12
 
 One engine now serves every model. DeepSeek V4 Flash, its Vision-Exp and

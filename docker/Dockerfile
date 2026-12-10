@@ -50,6 +50,10 @@ ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility,video
 #   ATHENA_MODEL=/models/Athena-Logos/Qwen3.8-Flash-Next-NVFP4-Athena-Logos-00001-of-00003.gguf
 #   ATHENA_DRAFT=/models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf
 #   ATHENA_MMPROJ=/models/MMPROJ/mmproj-F16.gguf       (to answer about images)
+# For Qwen4-35B-A3B:
+#   ATHENA_MODEL=/models/qwen4/Qwen4-35B-A3B-NVFP4-Athena.gguf
+#   ATHENA_DRAFT=/models/qwen4/mtp-Qwen4-35B-A3B-Q8_0.gguf
+#   ATHENA_MMPROJ=/models/qwen4/mmproj-Qwen4-35B-A3B-F16.gguf
 # For DeepSeek V4 Flash Vision-Exp, the DeepSeek that reads images:
 #   ATHENA_MODEL=/models/DeepSeek-V4-Flash-Vision-Exp-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-densefp8.gguf
 #   ATHENA_DRAFT=/models/DeepSeek-V4-Flash-Vision-Exp-DSpark-support.gguf
@@ -57,10 +61,10 @@ ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility,video
 # For DeepSeek V4.1 Flash (the 1017 checkpoint), larger than the machine and
 # read from the SSD the models folder is on:
 #   ATHENA_MODEL=/models/DeepSeek-V4.1-Flash-1017-IQ2_XXS-Q2_K-imatrix.gguf
-# Naming more models as well — ATHENA_MODEL_2 to ATHENA_MODEL_4, each with
+# Naming more models as well — ATHENA_MODEL_2 to ATHENA_MODEL_5, each with
 # its ATHENA_DRAFT_ and ATHENA_MMPROJ_ — makes the container switchable: a
-# conversation writes "%switch qwen", "%switch deepseek", "%switch visio" or
-# "%switch deepseek4.1" and the engine loads that one.
+# conversation writes "%switch qwen", "%switch qwen435b", "%switch deepseek",
+# "%switch visio" or "%switch deepseek4.1" and the engine loads that one.
 # Voice beside any of them (/v1/audio/speech and /v1/audio/transcriptions),
 # with the speech models install.sh converts; the voice and the lexicon come
 # with the image:

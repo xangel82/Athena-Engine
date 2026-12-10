@@ -7,6 +7,7 @@
 #   ./install.sh --model all                 Qwen, DeepSeek and DeepSeek Vision-Exp
 #   ./install.sh --model deepseek,visio      any list; the first is the one that starts
 #   ./install.sh --model qwen,deepseek4.1    DeepSeek V4.1 Flash, 366 GB, only when named
+#   ./install.sh --model qwen435b            Qwen4-35B-A3B, 37 GB, the fastest
 #   ./install.sh --model qwen --dir /data/models
 #   ./install.sh --model qwen --from /mnt/ggufs      use files already here
 #   ./install.sh --model deepseek --verify           check what is already there
@@ -79,6 +80,10 @@ VISION_DRAFT="DeepSeek-V4-Flash-Vision-Exp-DSpark-support.gguf"
 VISION_ENCODER="DeepSeek-V4-Flash-Vision-Encoder.gguf"
 DEEPSEEK41_REPO="$HF/antirez/deepseek-v4.1-flash-gguf/resolve/main"
 DEEPSEEK41_MODEL="DeepSeek-V4.1-Flash-1017-IQ2_XXS-Q2_K-imatrix.gguf"
+QWEN4_REPO="$HF/xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF/resolve/main"
+QWEN4_MODEL="Qwen4-35B-A3B-NVFP4-Athena.gguf"
+QWEN4_DRAFT="mtp-Qwen4-35B-A3B-Q8_0.gguf"
+QWEN4_ENCODER="mmproj-Qwen4-35B-A3B-F16.gguf"
 
 # DeepSeek V4 Flash and its Vision-Exp run with the authors' FP8 dense
 # projections beside their own: the file the engine is given is antirez's
@@ -108,6 +113,16 @@ Athena-Logos/$QWEN_PARTS-00002-of-00003.gguf|$QWEN_REPO/$QWEN_PARTS-00002-of-000
 Athena-Logos/$QWEN_PARTS-00003-of-00003.gguf|$QWEN_REPO/$QWEN_PARTS-00003-of-00003.gguf|34 GB|part
 MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf|$QWEN_REPO/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf|2.8 GB|draft
 MMPROJ/mmproj-F16.gguf|$QWEN_REPO/mmproj-F16.gguf|0.9 GB|mmproj
+EOF
+}
+
+# Qwen4-35B-A3B: our NVFP4 quantization of the Qwen Team's weights in one
+# file, with its MTP head and its vision encoder.
+qwen4_files() {
+  cat <<EOF
+$QWEN4_MODEL|$QWEN4_REPO/$QWEN4_MODEL|34 GB|model
+$QWEN4_DRAFT|$QWEN4_REPO/$QWEN4_DRAFT|2.0 GB|draft
+$QWEN4_ENCODER|$QWEN4_REPO/$QWEN4_ENCODER|0.9 GB|mmproj
 EOF
 }
 
@@ -305,6 +320,7 @@ model_dir() {
   [ "$SLOT" = 2 ] && current="$ROLE_model2"
   [ "$SLOT" = 3 ] && current="$ROLE_model3"
   [ "$SLOT" = 4 ] && current="$ROLE_model4"
+  [ "$SLOT" = 5 ] && current="$ROLE_model5"
   [ -n "$current" ] && dirname "$current" || printf '%s' "$fallback"
 }
 
@@ -363,6 +379,7 @@ slot_model() {
     2) printf '%s' "$ROLE_model2" ;;
     3) printf '%s' "$ROLE_model3" ;;
     4) printf '%s' "$ROLE_model4" ;;
+    5) printf '%s' "$ROLE_model5" ;;
     *) printf '%s' "$ROLE_model" ;;
   esac
 }
@@ -880,9 +897,9 @@ fetch() {
 ROLE_model=""
 ROLE_draft=""
 ROLE_mmproj=""
-# The second, third and fourth models, when more than one is installed: the
-# engine takes them as ATHENA_MODEL_2 to ATHENA_MODEL_4, and a conversation can
-# then call any of them in with "%switch".
+# The second to fifth models, when more than one is installed: the engine
+# takes them as ATHENA_MODEL_2 to ATHENA_MODEL_5, and a conversation can then
+# call any of them in with "%switch".
 ROLE_model2=""
 ROLE_draft2=""
 ROLE_mmproj2=""
@@ -892,6 +909,9 @@ ROLE_mmproj3=""
 ROLE_model4=""
 ROLE_draft4=""
 ROLE_mmproj4=""
+ROLE_model5=""
+ROLE_draft5=""
+ROLE_mmproj5=""
 SLOT=1
 # What a conversation writes after %switch to call each slot in.
 SLOT_NAMES=()
@@ -941,6 +961,14 @@ remember() {
       model) ROLE_model4="$2" ;;
       draft) ROLE_draft4="$2" ;;
       mmproj) ROLE_mmproj4="$2" ;;
+    esac
+    return 0
+  fi
+  if [ "$SLOT" = 5 ]; then
+    case "$1" in
+      model) ROLE_model5="$2" ;;
+      draft) ROLE_draft5="$2" ;;
+      mmproj) ROLE_mmproj5="$2" ;;
     esac
     return 0
   fi
@@ -1065,6 +1093,9 @@ env_file() {
     [ -n "$ROLE_model4" ] && say "export ATHENA_MODEL_4=$ROLE_model4"
     [ -n "$ROLE_draft4" ] && say "export ATHENA_DRAFT_4=$ROLE_draft4"
     [ -n "$ROLE_mmproj4" ] && say "export ATHENA_MMPROJ_4=$ROLE_mmproj4"
+    [ -n "$ROLE_model5" ] && say "export ATHENA_MODEL_5=$ROLE_model5"
+    [ -n "$ROLE_draft5" ] && say "export ATHENA_DRAFT_5=$ROLE_draft5"
+    [ -n "$ROLE_mmproj5" ] && say "export ATHENA_MMPROJ_5=$ROLE_mmproj5"
     [ -n "$ROLE_tts" ] && say "export ATHENA_TTS_MODEL=$ROLE_tts"
     [ -n "$ROLE_asr" ] && say "export ATHENA_ASR_MODEL=$ROLE_asr"
     # The first embedding model is the default; another is asked for by name.
@@ -1093,6 +1124,9 @@ install_one() {
     qwen)
       install_model "Qwen3.8 Flash Next" "$(qwen_files)" qwen || return 1
       ;;
+    qwen435b)
+      install_model "Qwen4-35B-A3B" "$(qwen4_files)" qwen4 || return 1
+      ;;
     visio|vision)
       install_deepseek_fp8 "DeepSeek V4 Flash Vision-Exp" deepseek-vision "$(vision_files)" \
         "$VISION_FP8_MODEL" "$VISION_FP8_PART" "$VISION_FP8_SOURCE" "$VISION_FP8_SHA" "$(vision_extras)" || return 1
@@ -1115,7 +1149,7 @@ install_one() {
       fi
       return $failed
       ;;
-    *) die "--model must be qwen, deepseek, visio, deepseek4.1, both, all or a list of them" ;;
+    *) die "--model must be qwen, qwen435b, deepseek, visio, deepseek4.1, both, all or a list of them" ;;
   esac
 }
 
@@ -1126,7 +1160,7 @@ main() {
   if [ -z "$CHOICE" ]; then
     say ""
     say "Which model would you like to install?"
-    say "  1) Qwen3.8 Flash Next            — 108 GB, reads images, the fastest"
+    say "  1) Qwen3.8 Flash Next            — 108 GB, reads images"
     say "  2) DeepSeek V4 Flash             — 93 GB"
     say "  3) DeepSeek V4 Flash Vision-Exp  — 100 GB, reads images"
     say "  4) Qwen and DeepSeek             — 201 GB; one runs, and a conversation"
@@ -1136,6 +1170,7 @@ main() {
     say "more for a quarter of an hour; the GGUF can then be deleted."
     say "  6) DeepSeek V4.1 Flash           — 366 GB, more than memory holds: the"
     say "                                     engine reads it from the disk as it runs"
+    say "  7) Qwen4-35B-A3B                 — 37 GB, reads images, the fastest"
     say "Several numbers, as in 1,6, install each; the first is the one that starts."
     if [ "$ASSUME_YES" = 1 ]; then
       CHOICE=qwen
@@ -1151,7 +1186,8 @@ main() {
           4) picked="$picked,qwen,deepseek" ;;
           5) picked="$picked,qwen,deepseek,visio" ;;
           6) picked="$picked,deepseek4.1" ;;
-          *) die "choose 1, 2, 3, 4, 5 or 6, or several of them" ;;
+          7) picked="$picked,qwen435b" ;;
+          *) die "choose 1, 2, 3, 4, 5, 6 or 7, or several of them" ;;
         esac
       done
       CHOICE="${picked#,}"
@@ -1208,16 +1244,17 @@ main() {
   esac
   for one in $list; do
     [ "$one" = vision ] && one=visio
+    [ "$one" = qwen4 ] && one=qwen435b
     case "$one" in
-      qwen|deepseek|visio|deepseek4.1) ;;
-      *) die "--model must be qwen, deepseek, visio, deepseek4.1, both, all or a list of them" ;;
+      qwen|qwen435b|deepseek|visio|deepseek4.1) ;;
+      *) die "--model must be qwen, qwen435b, deepseek, visio, deepseek4.1, both, all or a list of them" ;;
     esac
     case "$seen" in *" $one "*) die "$one is in the list twice" ;; esac
     seen="$seen$one "
     SLOT_NAMES+=("$one")
   done
   [ "${#SLOT_NAMES[@]}" -ge 1 ] || die "no model named"
-  [ "${#SLOT_NAMES[@]}" -le 4 ] || die "at most four models"
+  [ "${#SLOT_NAMES[@]}" -le 5 ] || die "at most five models"
 
   mkdir -p "$MODELS_DIR" || die "cannot create $MODELS_DIR"
   for one in "${SLOT_NAMES[@]}"; do

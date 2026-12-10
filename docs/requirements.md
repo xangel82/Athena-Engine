@@ -1,6 +1,6 @@
 # Requirements
 
-Validated configuration for release 1.1.0.
+Validated configuration for release 1.2.0.
 
 ## Hardware
 
@@ -110,6 +110,24 @@ nothing else. The MTP head and the vision encoder are the files earlier
 releases fetched: the installer keeps them under `MTP/` and `MMPROJ/` as
 before, and a machine that has them downloads only the model.
 
+### Qwen4-35B-A3B — about 37 GB
+
+Our NVFP4 quantization of
+[Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) at revision
+`849378c8db0d4537b7c6731738147378729d8920`, made as Athena Logos is, from
+[xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF](https://huggingface.co/xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF):
+
+| File | Role |
+|---|---|
+| `Qwen4-35B-A3B-NVFP4-Athena.gguf` | target model |
+| `mtp-Qwen4-35B-A3B-Q8_0.gguf` | MTP head (speculative decoding) |
+| `mmproj-Qwen4-35B-A3B-F16.gguf` | vision encoder — without it the model answers text only |
+
+One file of 34 GB (sha256 `3943dfb3…`), in the engine's own tensor types like
+Athena Logos, so it runs on this engine, 1.2.0 or later, and on nothing else.
+The installer fetches it only when it is named (`--model qwen435b`, or its
+own entry in the menu).
+
 ### DeepSeek V4.1 Flash — about 366 GB
 
 From [antirez/deepseek-v4.1-flash-gguf](https://huggingface.co/antirez/deepseek-v4.1-flash-gguf),
@@ -129,7 +147,7 @@ is 16,384 tokens. The installer fetches it only when it is named
 (`--model deepseek4.1`, or its own entry in the menu).
 
 The engine reads the model family from the file, so the launcher needs no
-flag to tell the four apart.
+flag to tell the five apart.
 
 ## Beside the language model
 

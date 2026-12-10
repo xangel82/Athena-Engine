@@ -14,23 +14,24 @@
 #   ATHENA_IMAGE_TOKENS   budget per image        (default 1024)
 #   ATHENA_MODEL_2        a second model the engine can be told to load
 #                         while it runs, by writing "%switch <name>" in a
-#                         conversation: qwen, qwen27b for Qwen3.8-27B, qwen4
-#                         for Qwen4-35B-A3B,
-#                         deepseek, visio for DeepSeek with its vision
-#                         encoder, or deepseek4.1 for DeepSeek V4.1 Flash,
-#                         which is larger than the machine and streams its
-#                         experts from the SSD
+#                         conversation: qwen, qwen27b for Qwen3.8-27B,
+#                         qwen435b for Qwen4-35B-A3B, deepseek, visio for
+#                         DeepSeek with its vision encoder, deepseek4.1 for
+#                         DeepSeek V4.1 Flash, which is larger than the
+#                         machine and streams its experts from the SSD, or
+#                         inkling for Inkling 2 Mini
 #   ATHENA_DRAFT_2        its speculative decoding head
 #   ATHENA_MMPROJ_2       its vision encoder, if it has one
 #   ATHENA_MODEL_3        a third one, with ATHENA_DRAFT_3 and ATHENA_MMPROJ_3
 #   ATHENA_MODEL_4        a fourth one, with ATHENA_DRAFT_4 and ATHENA_MMPROJ_4
+#   ATHENA_MODEL_5        a fifth one, with ATHENA_DRAFT_5 and ATHENA_MMPROJ_5
 #                         (install.sh fills them in the order it is given)
 #   ATHENA_API_MODEL      athena (default): serve the model as "Athena";
 #                         model: serve it by its family name
 #   ATHENA_MODEL_NAME     serve this exact name instead of either
 #   ATHENA_MODEL_FAMILY   deepseek-v4-flash, deepseek-v4-flash-vision,
 #                         deepseek-v4.1-flash, qwen3.8-flash-next,
-#                         qwen3.8-27b or qwen4-35b-a3b
+#                         qwen3.8-27b, qwen4-35b-a3b or inkling-2-mini
 #                         (default: read from the model file)
 #   ATHENA_BIND           listen address          (default 0.0.0.0)
 #   ATHENA_API_KEY        a key every client must send, as
@@ -118,7 +119,7 @@ model="${ATHENA_MODEL:-}"
 # lengths blanked out.
 model_family() {
   local path="$1" arch variant origin
-  arch="$(head -c 65536 "$path" | LC_ALL=C grep -a -o -E 'deepseek41|deepseek4|qwen4exp|qwen35' | head -n 1 || true)"
+  arch="$(head -c 65536 "$path" | LC_ALL=C grep -a -o -E 'deepseek41|deepseek4|qwen4exp|qwen35|inkling2' | head -n 1 || true)"
   case "$arch" in
     deepseek41) echo deepseek-v4.1-flash ;;
     deepseek4)
@@ -139,6 +140,7 @@ model_family() {
       if [ -n "$origin" ]; then echo qwen4-35b-a3b; else echo qwen3.8-flash-next; fi
       ;;
     qwen35) echo qwen3.8-27b ;;
+    inkling2) echo inkling-2-mini ;;
   esac
 }
 
@@ -161,6 +163,7 @@ streams=0
 # never sees.  Each model registered for "%switch" carries its own.
 server_context="${ATHENA_CONTEXT:-262144}"
 v41_context="${ATHENA_V41_CONTEXT:-16384}"
+inkling_context="${ATHENA_INKLING_CONTEXT:-65536}"
 context="$server_context"
 case "$family" in
   deepseek-v4-flash|deepseek-v4-flash-vision)
@@ -181,7 +184,15 @@ case "$family" in
     residency="${ATHENA_RESIDENCY:-mapped}"
     kv_capacity="${ATHENA_KV_CAPACITY:-}"
     ;;
-  *) fail "unsupported model family: $family (deepseek-v4-flash, deepseek-v4-flash-vision, deepseek-v4.1-flash, qwen3.8-flash-next, qwen3.8-27b or qwen4-35b-a3b)" ;;
+  inkling-2-mini)
+    # Device-resident with its DSpark drafter, at the context it was measured
+    # at (ATHENA_INKLING_CONTEXT to choose).
+    draft_flag=--sidecar
+    residency="${ATHENA_RESIDENCY:-device}"
+    context="$inkling_context"
+    kv_capacity="$inkling_context"
+    ;;
+  *) fail "unsupported model family: $family (deepseek-v4-flash, deepseek-v4-flash-vision, deepseek-v4.1-flash, qwen3.8-flash-next, qwen3.8-27b, qwen4-35b-a3b or inkling-2-mini)" ;;
 esac
 
 args=(--model "$model"
@@ -219,7 +230,7 @@ fi
 # The image budget sizes Qwen's encoder; DeepSeek's encoder file fixes its own
 # and takes any budget at or above it.  It is one setting for the server and
 # a switch keeps it, so it goes in whenever any of the models has an encoder.
-if [ -n "${ATHENA_MMPROJ:-}${ATHENA_MMPROJ_2:-}${ATHENA_MMPROJ_3:-}${ATHENA_MMPROJ_4:-}" ]; then
+if [ -n "${ATHENA_MMPROJ:-}${ATHENA_MMPROJ_2:-}${ATHENA_MMPROJ_3:-}${ATHENA_MMPROJ_4:-}${ATHENA_MMPROJ_5:-}" ]; then
   args+=(--image-max-tokens "${ATHENA_IMAGE_TOKENS:-1024}")
 fi
 
@@ -241,7 +252,8 @@ register_model() {  # model, draft, mmproj
     deepseek-v4.1-flash) name=deepseek4.1 ;;
     qwen3.8-flash-next) name=qwen ;;
     qwen3.8-27b) name=qwen27b ;;
-    qwen4-35b-a3b) name=qwen4 ;;
+    qwen4-35b-a3b) name=qwen435b ;;
+    inkling-2-mini) name=inkling ;;
     *) fail "cannot tell the model family of $path" ;;
   esac
   [ "$fam" != deepseek-v4-flash ] || [ -z "$mmproj" ] ||
@@ -260,6 +272,9 @@ register_model() {  # model, draft, mmproj
   entry="$name=$path,family=$fam"
   if [ "$fam" = deepseek-v4.1-flash ]; then
     entry="$entry,residency=mapped,kv=$v41_context,context=$v41_context"
+  elif [ "$fam" = inkling-2-mini ]; then
+    entry="$entry,residency=device,kv=$inkling_context,context=$inkling_context"
+    [ -n "$draft" ] && entry="$entry,draft=$draft"
   elif [ "$fam" != qwen3.8-flash-next ] && [ "$fam" != qwen3.8-27b ] && [ "$fam" != qwen4-35b-a3b ]; then
     entry="$entry,residency=device,kv=${ATHENA_KV_CAPACITY:-8192},context=$server_context"
     [ -n "$draft" ] && entry="$entry,draft=$draft"
@@ -271,9 +286,9 @@ register_model() {  # model, draft, mmproj
   args+=(--alt-model "$entry")
 }
 
-if [ -n "${ATHENA_MODEL_2:-}${ATHENA_MODEL_3:-}${ATHENA_MODEL_4:-}" ]; then
+if [ -n "${ATHENA_MODEL_2:-}${ATHENA_MODEL_3:-}${ATHENA_MODEL_4:-}${ATHENA_MODEL_5:-}" ]; then
   register_model "$model" "${ATHENA_DRAFT:-}" "${ATHENA_MMPROJ:-}"
-  for slot in 2 3 4; do
+  for slot in 2 3 4 5; do
     var="ATHENA_MODEL_$slot"; path="${!var:-}"
     [ -n "$path" ] || continue
     [ -r "$path" ] || fail "model $slot is not readable: $path"

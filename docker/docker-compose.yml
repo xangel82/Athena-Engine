@@ -6,7 +6,7 @@
 # several, uncomment one of the environment blocks below.
 services:
   athena-engine:
-    image: ghcr.io/xangel82/athena-engine:1.1.0
+    image: ghcr.io/xangel82/athena-engine:1.2.0
     container_name: athena-engine
     restart: unless-stopped
     # A small init reaps what the processes leave behind and passes docker's
@@ -20,15 +20,22 @@ services:
       - "127.0.0.1:30010:30010"
     # What the engine runs is yours to choose.  The image starts DeepSeek
     # V4 Flash; uncomment one of these blocks for Qwen3.8 Flash Next, for
-    # DeepSeek V4 Flash Vision-Exp, for DeepSeek V4.1 Flash, or for several
-    # — then a conversation switches between them by writing "%switch qwen",
-    # "%switch deepseek", "%switch visio" or "%switch deepseek4.1".
+    # Qwen4-35B-A3B, for DeepSeek V4 Flash Vision-Exp, for DeepSeek V4.1
+    # Flash, or for several — then a conversation switches between them by
+    # writing "%switch qwen", "%switch qwen435b", "%switch deepseek",
+    # "%switch visio" or "%switch deepseek4.1".
     #
     # Qwen3.8 Flash Next instead:
     # environment:
     #   ATHENA_MODEL: /models/Athena-Logos/Qwen3.8-Flash-Next-NVFP4-Athena-Logos-00001-of-00003.gguf
     #   ATHENA_DRAFT: /models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf
     #   ATHENA_MMPROJ: /models/MMPROJ/mmproj-F16.gguf
+    #
+    # Qwen4-35B-A3B instead, the fastest:
+    # environment:
+    #   ATHENA_MODEL: /models/qwen4/Qwen4-35B-A3B-NVFP4-Athena.gguf
+    #   ATHENA_DRAFT: /models/qwen4/mtp-Qwen4-35B-A3B-Q8_0.gguf
+    #   ATHENA_MMPROJ: /models/qwen4/mmproj-Qwen4-35B-A3B-F16.gguf
     #
     # DeepSeek V4 Flash Vision-Exp instead, the DeepSeek that reads images:
     # environment:
@@ -41,7 +48,8 @@ services:
     # environment:
     #   ATHENA_MODEL: /models/DeepSeek-V4.1-Flash-1017-IQ2_XXS-Q2_K-imatrix.gguf
     #
-    # All three, switchable while it runs, and V4.1 too if you have it:
+    # All three, switchable while it runs, and V4.1 and Qwen4-35B-A3B too if
+    # you have them:
     # environment:
     #   ATHENA_MODEL: /models/Athena-Logos/Qwen3.8-Flash-Next-NVFP4-Athena-Logos-00001-of-00003.gguf
     #   ATHENA_DRAFT: /models/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf
@@ -52,6 +60,9 @@ services:
     #   ATHENA_DRAFT_3: /models/DeepSeek-V4-Flash-Vision-Exp-DSpark-support.gguf
     #   ATHENA_MMPROJ_3: /models/DeepSeek-V4-Flash-Vision-Encoder.gguf
     #   ATHENA_MODEL_4: /models/DeepSeek-V4.1-Flash-1017-IQ2_XXS-Q2_K-imatrix.gguf
+    #   ATHENA_MODEL_5: /models/qwen4/Qwen4-35B-A3B-NVFP4-Athena.gguf
+    #   ATHENA_DRAFT_5: /models/qwen4/mtp-Qwen4-35B-A3B-Q8_0.gguf
+    #   ATHENA_MMPROJ_5: /models/qwen4/mmproj-Qwen4-35B-A3B-F16.gguf
     #
     # Voice beside any of these blocks: add to its environment the speech
     # models install.sh converts, and the engine speaks (/v1/audio/speech) and
