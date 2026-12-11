@@ -31,9 +31,13 @@ every token that ends its answer.
   [xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF](https://huggingface.co/xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF),
   with its MTP head and its vision encoder: 37 GB in all. It runs on this
   engine, 1.2.0 or later, and on nothing else.
-- On one GB10 it reads a prompt at 4,288 tokens/s at 8k and 3,462 at the
-  full 256k, and writes its answer at about sixty tokens a second at every
-  length.
+- On one GB10 it reads a prompt at 4,261 tokens/s at 8k and 3,419 at the
+  full 256k, and writes its answer at sixty-four to seventy tokens a second
+  at every length.
+- Its MTP head is the one the Qwen Team updated on 2026-12-08: more of its
+  drafts are kept (1.32 tokens a step instead of 0.95), and the answer comes
+  4 to 22 per cent faster than with the first head, the same text token for
+  token.
 - While it reads a prompt, its experts multiply the activations in two FP4
   terms instead of one: tool-eval-bench scores it 94, 94 and 93, against 95,
   94 and 93 for Unsloth's UD-IQ4_XS of the same model on the same engine.
