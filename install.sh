@@ -13,7 +13,7 @@
 #   ./install.sh --model deepseek --verify           check what is already there
 #   ./install.sh --model qwen --voice        and the voice: speech in and out
 #   ./install.sh --model qwen --rag          and retrieval: embeddings and rerank
-#   ./install.sh --model qwen --video        and video: LTX 2.5 (accept its license first)
+#   ./install.sh --model qwen --video        and pictures and video: LTX 2.5 (accept its license first)
 #
 # Files already on the machine are never downloaded again. Without --from the
 # usual places are searched — your home, /models, /data/models and the like,
@@ -705,7 +705,8 @@ install_rag() {
 install_video() {
   local dir="$MODELS_DIR/video" tool free found have_dir ok path bytes part gguf sha code failed=0
   say ""
-  say "Video: Lightricks' LTX 2.5 makes clips with their sound at /v1/videos"
+  say "Pictures and video: Lightricks' LTX 2.5 paints pictures at /v1/images/generations"
+  say "  and makes clips with their sound at /v1/videos"
   found="$dir/ltx25-transformer-bf16.gguf"
   [ -f "$found" ] || found="$(locate_file ltx25-transformer-bf16.gguf)"
   if [ -n "$found" ]; then
@@ -1222,12 +1223,13 @@ main() {
     VIDEO=0
     if [ "$ASSUME_YES" != 1 ]; then
       say ""
-      say "Also video? The engine then makes clips with their sound (/v1/videos):"
+      say "Also pictures and video? The engine then paints pictures"
+      say "(/v1/images/generations) and makes clips with their sound (/v1/videos):"
       say "Lightricks' LTX 2.5, 71 GB to download and converted here. Its license is"
       say "accepted with your own Hugging Face account first; it is free for people"
       say "and for organisations under the revenue it sets, and asks the others for"
       say "a commercial license (https://huggingface.co/Lightricks/LTX-2.5)."
-      printf 'Video [y/N]: '
+      printf 'Pictures and video [y/N]: '
       read -r answer
       case "$answer" in y|Y|yes|si|sì) VIDEO=1 ;; esac
     fi
@@ -1301,8 +1303,11 @@ main() {
   fi
   if [ -n "$ROLE_video" ]; then
     say ""
-    say "Video is in place: the engine makes clips at /v1/videos. It runs ffmpeg to"
+    say "Pictures and video are in place: the engine paints pictures at"
+    say "/v1/images/generations and makes clips at /v1/videos. It runs ffmpeg to"
     say "write them; install it if this machine has none (sudo apt install ffmpeg)."
+    say "A style for the pictures is an LTX 2.5 LoRA in a folder of its own under"
+    say "$ROLE_video/styles, beside a style.json that names it."
   fi
 }
 

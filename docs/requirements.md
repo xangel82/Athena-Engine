@@ -20,10 +20,11 @@ Validated configuration for release 1.2.0.
 | cuBLAS | 13.1.1.3 |
 | Docker (container release) | 29.2.1 |
 | NVIDIA Container Toolkit | 1.19.1 |
-| FFmpeg (video, compressed audio) | 6.1.1, the Ubuntu 24.04 package |
+| FFmpeg (pictures, video, compressed audio) | 6.1.1, the Ubuntu 24.04 package |
 
-FFmpeg is needed only for video (`/v1/videos`) and to embed a video or a
-compressed recording: the engine runs `ffmpeg` and `ffprobe` as programs.
+FFmpeg is needed only for pictures and video (`/v1/images/generations`,
+`/v1/videos`) and to embed a video or a compressed recording: the engine runs
+`ffmpeg` and `ffprobe` as programs.
 Without them everything else works, and those requests say what is missing.
 
 Copied out of the image and run without a container, the engine uses the CUDA
@@ -163,7 +164,7 @@ the machine with the converters that come with the engine.
 | `--rag` | EmbeddingGemma 2, multimodal embeddings (the default) | [google/embeddinggemma-2](https://huggingface.co/google/embeddinggemma-2) | 1.5 GB |
 | `--rag` | Qwen3-Embedding-0.6B, text embeddings (by name) | [Qwen/Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) | 0.6 GB |
 | `--rag` | Qwen3-Reranker-0.6B | [Qwen/Qwen3-Reranker-0.6B](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B) | 0.6 GB |
-| `--video` | LTX 2.5, video with sound | [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) (accept its license first) | 71 GB |
+| `--video` | LTX 2.5, pictures and video with sound | [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) (accept its license first) | 71 GB |
 
 Video takes memory the conversations hold: up to 720p it fits beside any
 model; Full HD needs the chat model's weights lent while it rests, which

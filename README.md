@@ -30,8 +30,8 @@ its **Vision-Exp** checkpoint that reads images, **Qwen3.8 Flash Next**,
 **Qwen4-35B-A3B**, and **DeepSeek V4.1 Flash**, a model larger than the
 machine, read from its SSD.
 Beside whichever of them answers, the same engine speaks and listens,
-searches text, pictures, video and sound, and makes video clips with their
-sound — on the same machine, at the same time.
+searches text, pictures, video and sound, paints pictures, and makes video
+clips with their sound — on the same machine, at the same time.
 
 **Local.** Your prompts, your documents and your code stay on your machine.
 No cloud account, no per-token bill, no one else's terms between you and the
@@ -86,11 +86,15 @@ Linux (arm64) from its [latest release](https://github.com/xangel82/Athena-Logos
 - **It searches.** Embeddings and rerank: Google's EmbeddingGemma 2 puts
   text, pictures, video and sound in one vector space, so a search in words
   finds a photograph, a clip or a recording.
-- **It makes video.** Lightricks' LTX 2.5 makes clips with their sound, from
+- **It makes pictures.** Describe a picture and Lightricks' LTX 2.5 paints
+  it, through OpenAI's image API: any size up to 1920 pixels a side, portrait
+  or landscape, about 24 seconds for 768x1280. And in a style of your own: an
+  LTX 2.5 LoRA dropped in a folder becomes a style any request can ask for.
+- **It makes video.** The same model makes clips with their sound, from
   a description or from a picture, through OpenAI's video API — up to Full HD,
   portrait or landscape.
 - **One machine, every service.** A memory guardian shares the 128 GB between
-  the conversations, the voice, search and video: nothing is taken from a
+  the conversations, the voice, search, pictures and video: nothing is taken from a
   conversation that is working, and a video gives its memory back at its
   next step when someone more important needs it.
 
@@ -144,6 +148,7 @@ first time it is asked for:
 | Transcription | Qwen3-ASR-1.7B | `--voice` |
 | Embeddings | Google's EmbeddingGemma 2 (text, pictures, video, sound), and Qwen3-Embedding-0.6B by name | `--rag` |
 | Rerank | Qwen3-Reranker-0.6B | `--rag` |
+| Pictures | Lightricks' LTX 2.5, pictures up to 1920 pixels a side, in the styles you add | `--video` |
 | Video | Lightricks' LTX 2.5, clips with their sound | `--video` |
 
 Model weights are not distributed with the engine. `install.sh` fetches them
@@ -338,7 +343,7 @@ V4 Flash took 55 seconds.
    ./athena-engine/install.sh --model deepseek,visio   # any list; the first is the one that starts
    ./athena-engine/install.sh --model qwen,deepseek4.1 # DeepSeek V4.1 Flash comes only when named
    ./athena-engine/install.sh --model qwen435b         # Qwen4-35B-A3B, the fastest and the smallest
-   ./athena-engine/install.sh --model qwen --voice --rag --video   # and speech, search and video
+   ./athena-engine/install.sh --model qwen --voice --rag --video   # and speech, search, pictures and video
    ```
 
    It downloads about 108 GB for Qwen3.8 Flash Next, 93 GB for DeepSeek V4
@@ -355,8 +360,8 @@ V4 Flash took 55 seconds.
    converted on the machine. LTX 2.5's weights are published behind an
    agreement: accept its license on its Hugging Face page with your own
    account, sign in on the machine (`hf auth login`, or `HF_TOKEN`), and the
-   installer fetches them; it tells you so if you have not. Video and
-   compressed audio also need FFmpeg on the machine (`sudo apt install
+   installer fetches them; it tells you so if you have not. Pictures, video
+   and compressed audio also need FFmpeg on the machine (`sudo apt install
    ffmpeg`); the container image carries its own.
 
    If the files are already on the machine, point the installer at them
@@ -484,7 +489,7 @@ are read by the engine itself and handed to the model as text. A PDF gives up
 its text layer, so a page that is only a scanned photograph yields nothing —
 there is no OCR.
 
-### Speech, search and video
+### Speech, search, pictures and video
 
 `install.sh --voice --rag --video` writes the variables that turn them on;
 by hand they are:
@@ -507,6 +512,20 @@ export ATHENA_VIDEO_MODEL_DIR=/models/video
   the first embedding model listed is the default; another is asked for by
   name (`"model": "qwen3-embedding"`). Pictures, video and recordings travel
   as parts of the input, as Jina and vLLM send them.
+- **Pictures** (`POST /v1/images/generations`, OpenAI's image API): a PNG
+  painted from a description, in the answer itself (`b64_json`). Any even
+  size up to 1920 pixels a side (`"size": "768x1280"`), 1024x1024 by default;
+  a 768x1280 picture takes about 24 seconds. One picture a request: the answer
+  carries its `seed`, which paints the same picture again, and a request
+  without one gets a new picture each time.
+- **Styles for the pictures**: a style is an LTX 2.5 LoRA in a folder of its
+  own under `styles/` in the video folder, beside a `style.json` that names
+  it — `name` and `file`, and if you like a `description`, the `trigger`
+  words the LoRA was trained on (put before every prompt) and a
+  `default_strength`. `GET /v1/images/styles` lists them; a request asks for
+  one with `"style"` and, if it wants, `"style_strength"` (up to 1.5). The
+  folder is read at every request: a style added is there for the next
+  picture, without restarting anything.
 - **Video** (`POST /v1/videos`, OpenAI's video API): a clip with its sound
   from a description, or from a picture (`input_reference`). Jobs are queued,
   followed with `GET /v1/videos/{id}` and downloaded from
@@ -623,6 +642,8 @@ unlimited.
 | `POST /v1/audio/transcriptions` | OpenAI transcription |
 | `POST /v1/embeddings` | OpenAI embeddings, with Jina's and vLLM's media parts |
 | `POST /v1/rerank`, `POST /v2/rerank` | Jina and Cohere rerank |
+| `POST /v1/images/generations` | OpenAI image generation |
+| `GET /v1/images/styles` | Athena: the styles a picture can be painted in |
 | `POST /v1/videos`, `GET /v1/videos/{id}`, `GET /v1/videos/{id}/content` | OpenAI video jobs |
 | `PUT /v1/openings/{name}`, `GET /v1/openings[/{name}]`, `DELETE /v1/openings/{name}` | Athena: an opening kept ready on disk |
 | `DELETE /v1/conversations/{id}` | Athena: let a named conversation go |
@@ -704,9 +725,10 @@ included: a request for any other model is answered with `404 model_not_found`.
 
 An NVIDIA GB10 with 128 GB of unified memory, DGX OS, and about 99 GB
 (DeepSeek V4 Flash), 100 GB (DeepSeek V4 Flash Vision-Exp), 108 GB (Qwen3.8
-Flash Next) or 366 GB (DeepSeek V4.1 Flash) of disk for each model's files —
-V4.1's on a fast local SSD, since the engine reads from it as it runs.
-Speech takes about 14 GB more, search about 7 GB and video 71 GB, and video
+Flash Next), 37 GB (Qwen4-35B-A3B) or 366 GB (DeepSeek V4.1 Flash) of disk
+for each model's files — V4.1's on a fast local SSD, since the engine reads
+from it as it runs. Speech takes about 14 GB more, search about 7 GB and
+pictures and video, one model for both, 71 GB; pictures, video
 and compressed audio need FFmpeg (the container image carries it). The
 driver and CUDA library versions the release is validated with are in
 [docs/requirements.md](docs/requirements.md).

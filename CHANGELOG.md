@@ -2,10 +2,27 @@
 
 ## 1.2.0 - 2026-12-13
 
-Qwen4-35B-A3B joins the engine: the Qwen Team's newest model, quantized the
-way Athena Logos is, and the fastest model the engine runs. The engine also
-makes pictures, its memory guardian is rebuilt, and every model stops on
+Athena's Engine now paints pictures as well as making video: the same LTX 2.5
+that makes clips answers OpenAI's image API, in any size up to 1920 pixels a
+side and in styles of your own. Qwen4-35B-A3B joins the engine: the Qwen
+Team's newest model, quantized the way Athena Logos is, and the fastest model
+the engine runs. The memory guardian is rebuilt, and every model stops on
 every token that ends its answer.
+
+### Pictures
+
+- `POST /v1/images/generations`, OpenAI's image API: LTX 2.5 paints a
+  picture from a description and sends it back as a PNG in the answer. Any
+  even size up to 1920 pixels a side, portrait or landscape, 1024x1024 by
+  default; a 768x1280 picture takes about 24 seconds. One picture a request:
+  the answer carries its seed, which paints the same picture again.
+- Styles of your own: an LTX 2.5 LoRA in a folder of its own under `styles/`
+  in the video folder, with a `style.json` that names it, becomes a style a
+  request asks for by name (`"style"`, and `"style_strength"` up to 1.5).
+  `GET /v1/images/styles` lists them, and the folder is read at every
+  request: no restart.
+- `install.sh --video` installs pictures and video together: they are one
+  model.
 
 ### Qwen4-35B-A3B
 
@@ -24,13 +41,6 @@ every token that ends its answer.
   conversation calls it in with `%switch qwen435b`.
 - The engine takes five models: `ATHENA_MODEL_5`, with `ATHENA_DRAFT_5` and
   `ATHENA_MMPROJ_5`.
-
-### Pictures
-
-- `POST /v1/images/generations`, OpenAI's image API: LTX 2.5 makes a still
-  picture as a PNG, from a description, at the size asked for, up to 1920
-  pixels a side, when the memory has room for it. One picture a request; a
-  new seed makes another.
 
 ### Video
 
