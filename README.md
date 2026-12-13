@@ -46,7 +46,7 @@ is the assistant built on top of it. Talk to her, bring your documents and
 your ideas, work on a project together: she has a voice, a memory, a Library
 and tools, on your own machines and from your phone. Athena Logos works with
 any OpenAI-compatible server, and Athena's Engine is the one it is made for.
-Download Athena Logos 1.1.0 for Windows (x64), macOS (Apple silicon) and
+Download Athena Logos 1.3.0 for Windows (x64), macOS (Apple silicon) and
 Linux (arm64) from its [latest release](https://github.com/xangel82/Athena-Logos/releases/latest).
 
 ## What it does
@@ -756,7 +756,7 @@ while they run: no telemetry, no usage statistics, no update or licence
 checks. `install.sh` contacts only Hugging Face, to download the model files
 you asked for. Conversations stay on the machine, in the engine's KV cache on
 disk. Where each kind of data goes is on the
-[EULA and Privacy page](https://www.palaferri.com/athena/en/privacy.html).
+[EULA and Privacy page](https://www.athenalogos.com/en/privacy.html).
 
 ## Licenses and contributions
 
@@ -777,7 +777,7 @@ small companies. In short:
 
 This summary is for convenience; the [license text](LICENSE.md) is what applies.
 A plain-language summary and the privacy notice are on the
-[EULA and Privacy page](https://www.palaferri.com/athena/en/privacy.html).
+[EULA and Privacy page](https://www.athenalogos.com/en/privacy.html).
 
 If you publish benchmarks or other results obtained with the engine, please
 credit **Athena's Engine by Marco Palaferri**.
