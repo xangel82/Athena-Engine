@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.2.0 - 2026-12-13
+## 1.3.0 - 2026-12-13
+
+The engine's number now follows Athena Logos': there is no 1.2.0, and this
+release comes after 1.1.0.
 
 Athena's Engine now paints pictures as well as making video: the same LTX 2.5
 that makes clips answers OpenAI's image API, in any size up to 1920 pixels a
@@ -30,7 +33,7 @@ every token that ends its answer.
   quantization from
   [xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF](https://huggingface.co/xangel82/Qwen4-35B-A3B-NVFP4-Athena-GGUF),
   with its MTP head and its vision encoder: 37 GB in all. It runs on this
-  engine, 1.2.0 or later, and on nothing else.
+  engine, 1.3.0 or later, and on nothing else.
 - On one GB10 it reads a prompt at 4,261 tokens/s at 8k and 3,419 at the
   full 256k, and writes its answer at sixty-four to seventy tokens a second
   at every length.

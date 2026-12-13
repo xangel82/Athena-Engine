@@ -123,7 +123,7 @@ published at
 with its MTP head and vision encoder. Of its 35 billion parameters, 3 billion
 work for each token, and its file is 34 GB: it is the fastest of the models
 here, and the lightest beside voice, search and video. It runs on Athena's
-Engine 1.2.0 or later only.
+Engine 1.3.0 or later only.
 
 Vision-Exp is DeepSeek's experimental checkpoint that reads images. On text
 it scores a little below DeepSeek V4 Flash (see
@@ -326,8 +326,8 @@ V4 Flash took 55 seconds.
    files run without a container once copied out of it:
 
    ```bash
-   docker pull ghcr.io/xangel82/athena-engine:1.2.0
-   docker create --name athena-copy ghcr.io/xangel82/athena-engine:1.2.0
+   docker pull ghcr.io/xangel82/athena-engine:1.3.0
+   docker create --name athena-copy ghcr.io/xangel82/athena-engine:1.3.0
    docker cp athena-copy:/opt/athena-engine ./athena-engine
    docker rm athena-copy
    ```

@@ -1,6 +1,6 @@
 # Requirements
 
-Validated configuration for release 1.2.0.
+Validated configuration for release 1.3.0.
 
 ## Hardware
 
@@ -125,7 +125,7 @@ Our NVFP4 quantization of
 | `mmproj-Qwen4-35B-A3B-F16.gguf` | vision encoder — without it the model answers text only |
 
 One file of 34 GB (sha256 `3943dfb3…`), in the engine's own tensor types like
-Athena Logos, so it runs on this engine, 1.2.0 or later, and on nothing else.
+Athena Logos, so it runs on this engine, 1.3.0 or later, and on nothing else.
 The installer fetches it only when it is named (`--model qwen435b`, or its
 own entry in the menu).
 
